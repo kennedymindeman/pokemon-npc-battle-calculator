@@ -69,25 +69,52 @@ class PlayerBot(SimpleHeuristicsPlayer):
         move = self._best_move(battle, active, opponent)
         return self.create_order(move) if move else self.choose_random_singles_move(battle)
 
+    # Status moves that are pure recovery — opponent healing is fine to switch on.
+    _RECOVERY_MOVES = frozenset({
+        "recover", "moonlight", "rest", "softboiled", "synthesis",
+        "healbell", "aromatherapy", "slackoff", "milkdrink",
+    })
+
     def _smart(self, battle: Battle, active: Pokemon, opponent: Pokemon) -> SingleBattleOrder:
         matchup = self._estimate_matchup(active, opponent)
 
-        # Don't switch when opponent has significant offensive boosts — switching
-        # gives a boosted sweeper a free turn and exposes a fresh Pokemon to it.
-        opponent_ramping = (
-            opponent.boosts.get("atk", 0) >= 2
-            or opponent.boosts.get("spa", 0) >= 2
+        last_opp_move: Move | None = getattr(opponent, "last_move", None)
+
+        # Don't switch when the opponent has ANY offensive stat boost — even +1
+        # makes switching dangerous because the incoming Pokemon eats a boosted hit
+        # and the sweeper may get another free setup turn.
+        opponent_boosted = (
+            opponent.boosts.get("atk", 0) >= 1
+            or opponent.boosts.get("spa", 0) >= 1
         )
 
-        if not opponent_ramping and battle.available_switches and matchup < self.SWITCH_OUT_MATCHUP_THRESHOLD:
+        # Don't switch when the opponent just used a non-damaging, non-recovery
+        # move (e.g. Nasty Plot, Swords Dance, Trick Room) — switching hands them
+        # a free second boost or field effect.
+        opponent_just_set_up = (
+            last_opp_move is not None
+            and last_opp_move.base_power == 0
+            and last_opp_move.id not in self._RECOVERY_MOVES
+        )
+
+        if (
+            not opponent_boosted
+            and not opponent_just_set_up
+            and battle.available_switches
+            and matchup < self.SWITCH_OUT_MATCHUP_THRESHOLD
+        ):
             switch = self._best_switch(battle, opponent)
             if switch and self._estimate_matchup(switch, opponent) > matchup:
                 return self.create_order(switch)
 
-        # After Mirror Coat, prefer physical moves — Mirror Coat reflects special
-        # moves back at double damage, so using physical avoids feeding it.
-        last_opp_move: Move | None = getattr(opponent, "last_move", None)
-        if last_opp_move is not None and last_opp_move.id == "mirrorcoat":
+        # Prefer physical moves against any Pokemon that has revealed Mirror Coat —
+        # Mirror Coat reflects special moves back at double damage.
+        # Check both last move used (reactive) and the full revealed moveset (proactive).
+        opponent_has_mirror_coat = (
+            (last_opp_move is not None and last_opp_move.id == "mirrorcoat")
+            or any(m.id == "mirrorcoat" for m in opponent.moves.values())
+        )
+        if opponent_has_mirror_coat:
             physical = [
                 m for m in battle.available_moves
                 if m.base_power > 0 and m.category.name == "PHYSICAL"
