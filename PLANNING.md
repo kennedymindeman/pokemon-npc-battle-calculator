@@ -201,8 +201,24 @@ Human guides capture genuine judgment (e.g., "Budew is bad before Roark because 
 
 ---
 
+## Obedience Cap
+
+In BDSP, traded Pokémon above a level threshold won't obey without the required badge. Own-caught Pokémon are unaffected.
+
+| Badges held | Max obedient level (traded) |
+|---|---|
+| 0 | 10 |
+| 1 (Coal — Roark) | 20 |
+| 2 (Forest — Gardenia) | 30 |
+| 3 (Cobble — Maylene) | 40 |
+
+**Current simulator state:** Showdown has no obedience mechanic; all Pokémon obey 100% of the time. This is accurate for Pokémon the player caught themselves. For traded Pokémon above the cap, the simulator overestimates win rate.
+
+**TODO:** Accept an optional `badges` parameter in `simulate_matchup` / `find_win_level`. When the recommended level exceeds the obedience cap for the given badge count, return a warning in the result. Full disobedience simulation (random moves, self-hits, skipped turns) is a lower-priority enhancement.
+
+---
+
 ## Open Questions
 
 - What concurrency level saturates the local Showdown server? (Need to benchmark.)
-- For Gen 1 gauntlet carry: is HP approximation via stat manipulation acceptable, or do we need exact HP?
-- Should the player bot default to Gen 1-accurate level caps (e.g., can't be level 100 vs. Brock's level 12)?
+- For gauntlet carry: is HP approximation via stat manipulation acceptable, or do we need exact HP?
