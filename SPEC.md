@@ -126,7 +126,7 @@ JSON files per generation, per NPC trainer. Start with Gen 1 gym leaders as proo
                     "ability": null,
                     "item": null,
                     "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0},
-                    "ivs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0},
+                    "ivs": {"hp": 8, "atk": 9, "def": 8, "spa": 8, "spd": 8, "spe": 8},
                     "nature": null
                 },
                 {
@@ -136,7 +136,7 @@ JSON files per generation, per NPC trainer. Start with Gen 1 gym leaders as proo
                     "ability": null,
                     "item": null,
                     "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0},
-                    "ivs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0},
+                    "ivs": {"hp": 8, "atk": 9, "def": 8, "spa": 8, "spd": 8, "spe": 8},
                     "nature": null
                 }
             ],
