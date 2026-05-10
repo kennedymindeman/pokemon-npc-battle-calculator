@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import uuid
 from dataclasses import dataclass
-from typing import cast
+from typing import Any, cast
 
 from poke_env import AccountConfiguration, LocalhostServerConfiguration
 from poke_env.data import GenData
@@ -281,4 +281,136 @@ async def find_win_level(
         win_rate=final.win_rate,
         confidence_interval_95=final.confidence_interval_95,
         total_simulations=final.total_simulations,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Team XP finder
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class TeamXPResult:
+    npc_name: str
+    target_win_rate: float
+    achieved_win_rate: float
+    confidence_interval_95: tuple[float, float]
+    level_delta: int
+    target_levels: dict[str, int]
+    xp_per_pokemon: dict[str, int]
+    total_xp: int
+
+
+def _growth_rate(species: str, gen: int = 4) -> str:
+    data = GenData.from_gen(gen)
+    key = species.lower().replace(" ", "").replace("-", "")
+    entry = data.pokedex.get(key, {})
+    return str(entry.get("growthRate", "Medium Fast"))
+
+
+def _xp_at_level(level: int, growth_rate: str) -> int:
+    """Total XP accumulated to reach `level` from level 1."""
+    n = level
+    if growth_rate == "Fast":
+        return 4 * n ** 3 // 5
+    if growth_rate == "Medium Fast":
+        return n ** 3
+    if growth_rate == "Medium Slow":
+        return math.floor(6 * n ** 3 / 5 - 15 * n ** 2 / 2 + 100 * n / 3 - 140 / 3)
+    if growth_rate == "Slow":
+        return 5 * n ** 3 // 4
+    if growth_rate == "Erratic":
+        if n <= 50:
+            return math.floor(n ** 3 * (100 - n) / 50)
+        if n <= 68:
+            return math.floor(n ** 3 * (150 - n) / 100)
+        if n <= 98:
+            return math.floor(n ** 3 * ((1911 - 10 * n) // 3) / 500)
+        return math.floor(n ** 3 * (160 - n) / 100)
+    if growth_rate == "Fluctuating":
+        if n <= 15:
+            return math.floor(n ** 3 * ((n + 1) // 3 + 24) / 50)
+        if n <= 36:
+            return math.floor(n ** 3 * (n + 14) / 50)
+        return math.floor(n ** 3 * (n // 2 + 32) / 50)
+    return n ** 3  # fallback: Medium Fast
+
+
+def _xp_needed(species: str, from_level: int, to_level: int, gen: int = 4) -> int:
+    if to_level <= from_level:
+        return 0
+    gr = _growth_rate(species, gen)
+    return max(0, _xp_at_level(to_level, gr) - _xp_at_level(from_level, gr))
+
+
+async def find_team_xp(
+    team: list[dict[str, Any]],
+    npc_name: str,
+    game: str = "brilliant_diamond",
+    win_threshold: float = 0.60,
+    max_delta: int = 30,
+    n_simulations: int = 200,
+    player_strategy: Strategy = Strategy.SMART,
+) -> TeamXPResult:
+    """
+    Binary search for the minimum uniform level increment (delta) across the
+    team that achieves win_threshold against npc_name.
+
+    Returns the XP each Pokemon needs to gain those levels and the total.
+    A uniform delta is the simplest grind target; the caller can decide
+    which Pokemon to prioritize based on the per-Pokemon XP breakdown.
+    """
+
+    async def _probe(delta: int) -> float:
+        boosted: list[dict[str, Any]] = [
+            {**p, "level": cast(int, p["level"]) + delta} for p in team
+        ]
+        result = await simulate_matchup(
+            player_team=team_to_showdown(boosted),
+            npc_name=npc_name,
+            game=game,
+            n_simulations=n_simulations,
+            player_strategy=player_strategy,
+        )
+        return result.win_rate
+
+    if await _probe(0) >= win_threshold:
+        delta = 0
+    elif await _probe(max_delta) < win_threshold:
+        delta = max_delta  # threshold unreachable within max_delta
+    else:
+        lo, hi = 0, max_delta
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if await _probe(mid) >= win_threshold:
+                hi = mid
+            else:
+                lo = mid + 1
+        delta = lo
+
+    boosted = [{**p, "level": cast(int, p["level"]) + delta} for p in team]
+    final = await simulate_matchup(
+        player_team=team_to_showdown(boosted),
+        npc_name=npc_name,
+        game=game,
+        n_simulations=n_simulations,
+        player_strategy=player_strategy,
+    )
+
+    xp_per = {
+        cast(str, p["species"]): _xp_needed(
+            cast(str, p["species"]), cast(int, p["level"]), cast(int, p["level"]) + delta
+        )
+        for p in team
+    }
+
+    return TeamXPResult(
+        npc_name=npc_name,
+        target_win_rate=win_threshold,
+        achieved_win_rate=final.win_rate,
+        confidence_interval_95=final.confidence_interval_95,
+        level_delta=delta,
+        target_levels={cast(str, p["species"]): cast(int, p["level"]) + delta for p in team},
+        xp_per_pokemon=xp_per,
+        total_xp=sum(xp_per.values()),
     )
