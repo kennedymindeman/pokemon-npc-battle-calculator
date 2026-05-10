@@ -5,9 +5,9 @@
         "moves": ["Dazzling Gleam", "Air Slash", "Aura Sphere", "Thunder Wave"],
         "ability": "Serene Grace",
         "item": "Leftovers",
-        "nature": "Timid",
-        "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
-        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 252, "spd": 4, "spe": 252}
+        "nature": "Hardy",
+        "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
     },
     {
         "species": "Staraptor",
@@ -15,19 +15,19 @@
         "moves": ["Brave Bird", "Close Combat", "Earthquake", "U-turn"],
         "ability": "Intimidate",
         "item": "Lum Berry",
-        "nature": "Jolly",
-        "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
-        "evs": {"hp": 0, "atk": 252, "def": 0, "spa": 0, "spd": 4, "spe": 252}
+        "nature": "Hardy",
+        "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
     },
     {
         "species": "Roserade",
         "level": 65,
         "moves": ["Giga Drain", "Sludge Bomb", "Shadow Ball", "Dazzling Gleam"],
         "ability": "Natural Cure",
-        "item": "Life Orb",
-        "nature": "Timid",
-        "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
-        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 252, "spd": 4, "spe": 252}
+        "item": "Miracle Seed",
+        "nature": "Hardy",
+        "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
     },
     {
         "species": "Infernape",
@@ -35,28 +35,28 @@
         "moves": ["Close Combat", "Flamethrower", "Thunder Punch", "Mach Punch"],
         "ability": "Iron Fist",
         "item": "Expert Belt",
-        "nature": "Naive",
-        "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
-        "evs": {"hp": 0, "atk": 128, "def": 0, "spa": 128, "spd": 0, "spe": 252}
+        "nature": "Hardy",
+        "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
     },
     {
         "species": "Weavile",
         "level": 65,
         "moves": ["Ice Punch", "Night Slash", "Ice Shard", "Close Combat"],
         "ability": "Pressure",
-        "item": "Focus Sash",
-        "nature": "Jolly",
-        "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
-        "evs": {"hp": 0, "atk": 252, "def": 0, "spa": 0, "spd": 4, "spe": 252}
+        "item": "Grip Claw",
+        "nature": "Hardy",
+        "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
     },
     {
         "species": "Gyarados",
         "level": 65,
         "moves": ["Waterfall", "Ice Fang", "Crunch", "Dragon Dance"],
         "ability": "Intimidate",
-        "item": "Lum Berry",
-        "nature": "Adamant",
-        "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
-        "evs": {"hp": 60, "atk": 252, "def": 0, "spa": 0, "spd": 0, "spe": 196}
+        "item": "Mystic Water",
+        "nature": "Hardy",
+        "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+        "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
     }
 ]

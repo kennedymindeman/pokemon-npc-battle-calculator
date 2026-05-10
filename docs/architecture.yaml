@@ -1,0 +1,29 @@
+# File map — points Claude to the right place for each task.
+
+add_or_edit_npc_trainer:
+  - backend/npc_data/gen4/brilliant_diamond.json
+
+add_or_edit_player_team:
+  - backend/teams/                  # drop a new JSON file here
+
+run_simulation:
+  - backend/run_xp.py               # XP / level-delta finder (main CLI)
+  - backend/run_e4.py               # full Elite Four gauntlet runner
+
+core_simulation_logic:
+  - backend/sim_runner.py           # Monte Carlo loop, binary search, XP math
+  - backend/team_builder.py         # JSON → Showdown export format
+
+player_ai_strategy:
+  - backend/player_bot.py           # AGGRESSIVE / SMART / CONSERVATIVE
+
+npc_ai_strategy:
+  - backend/npc_bot.py              # BDSP modification system (mods 1, 2, 3)
+
+data_format_reference:
+  - CLAUDE.md                       # player team JSON fields, NPC data notes
+
+showdown_server:
+  - backend/showdown/               # local Pokémon Showdown install
+  - start: "node backend/showdown/pokemon-showdown start --no-security"
+  - port: 8000
