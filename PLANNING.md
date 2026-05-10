@@ -166,6 +166,41 @@ Run 1000 battles sequentially, stream progress (current battle count, running wi
 
 ---
 
+---
+
+## Phase 4 Feature: Pokemon Recommendations
+
+"Given where you are in the game, what Pokemon should you catch/train for the next gym?"
+
+### Data requirements (new, not yet planned)
+
+- **Route availability data**: which Pokemon appear on which routes, at what levels, before each gym. Exists on Bulbapedia; would be a natural extension of `scrape_npc_data.py`. Needs a new data layer: `npc_data/gen4/routes_bdsp.json` mapping gym → [available routes] → [Pokemon, min_level, max_level].
+- **Learnsets at level**: what moves does a Pokemon actually have at its catchable level? poke-env/Showdown already has this data — it's what `team_builder.py` will use anyway.
+
+### Recommendation algorithm
+
+Use the simulator itself as the ranking engine rather than heuristics or scraped guides:
+
+1. For each Pokemon available before the target gym (from route data), construct a level-appropriate team with its best learnset moves at that level.
+2. Run N simulations against the NPC's team.
+3. Rank by win rate.
+
+This is more principled than any static heuristic and reuses the engine you're already building.
+
+**Bonus scoring on top of sim win rate** (things the simulator doesn't capture):
+
+| Signal | Heuristic |
+|---|---|
+| Evolution proximity | +bonus if Pokemon evolves within 5 levels — base stats understate its near-future power |
+| Multi-gym coverage | Score win rate against the *next two* gyms too; reward Pokemon that stay relevant |
+| Availability level | Penalize Pokemon catchable at a high level relative to the gym (less training time) |
+
+### Why not scrape human guides
+
+Human guides capture genuine judgment (e.g., "Budew is bad before Roark because it doesn't learn anything useful until much later") but encode it as prose. Parsing that into structured data is fragile and inconsistent across sources. The three heuristics above cover the same ground reliably.
+
+---
+
 ## Open Questions
 
 - What concurrency level saturates the local Showdown server? (Need to benchmark.)
