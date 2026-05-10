@@ -133,10 +133,12 @@ def _make_bots(
     player_team: str,
     npc_team: str,
     player_strategy: Strategy,
+    npc_name: str = "",
 ) -> tuple[PlayerBot, NpcBot]:
     tag = uuid.uuid4().hex[:8]
     player = PlayerBot(
         strategy=player_strategy,
+        npc_name=npc_name,
         account_configuration=AccountConfiguration(f"player-{tag}", None),
         server_configuration=LocalhostServerConfiguration,
         battle_format=_BATTLE_FORMAT,
@@ -165,7 +167,7 @@ async def simulate_matchup(
     stopping early once the 95% CI width drops below 0.05.
     """
     npc_team = trainer_showdown_team(game, npc_name)
-    player, npc = _make_bots(player_team, npc_team, player_strategy)
+    player, npc = _make_bots(player_team, npc_team, player_strategy, npc_name=npc_name)
 
     completed = 0
     while completed < n_simulations:

@@ -1,4 +1,5 @@
 import enum
+from dataclasses import dataclass, field
 from typing import Any
 
 from poke_env.battle.abstract_battle import AbstractBattle
@@ -15,6 +16,103 @@ class Strategy(enum.Enum):
     CONSERVATIVE = "CONSERVATIVE"  # Prioritize safe switches, avoids risky plays
 
 
+# ---------------------------------------------------------------------------
+# Per-trainer knowledge
+# ---------------------------------------------------------------------------
+
+@dataclass
+class TrainerHints:
+    # opponent species → preferred move type name (e.g. "ICE", "FAIRY").
+    # Applied when the bot has a move of that type available; overrides generic
+    # best-move scoring for that matchup.
+    type_bias: dict[str, str] = field(default_factory=dict)
+
+    # Species that use setup moves (Nasty Plot, Swords Dance, Trick Room, etc.)
+    # or that become more dangerous when allowed a free turn (Guts + Flame Orb).
+    # The bot will never voluntarily switch out while one of these is active.
+    setup_threats: frozenset[str] = field(default_factory=frozenset)
+
+    # Species with Mirror Coat or Counter. The bot proactively uses physical
+    # moves against these before they reveal the move in battle.
+    mirror_coat_users: frozenset[str] = field(default_factory=frozenset)
+
+
+_TRAINER_HINTS: dict[str, TrainerHints] = {
+    "Aaron": TrainerHints(
+        type_bias={
+            "Dustox":    "FIRE",     # Bug/Poison, fire 2×
+            "Beautifly": "FIRE",     # Bug/Flying, fire 2×
+            "Vespiquen": "ROCK",     # Bug/Flying, rock 4×
+            "Heracross": "FLYING",   # Bug/Fighting, flying 4×
+            "Drapion":   "GROUND",   # Poison/Dark, ground 2× (only weakness)
+        },
+        setup_threats=frozenset({"Heracross"}),  # Guts + Flame Orb — hits harder when burned
+    ),
+    "Bertha": TrainerHints(
+        type_bias={
+            "Quagsire":  "GRASS",    # Water/Ground, grass 4×
+            "Whiscash":  "GRASS",    # Water/Ground, grass 4×
+            "Gastrodon": "GRASS",    # Water/Ground, grass 4×
+            "Golem":     "GRASS",    # Rock/Ground, grass 2×
+            "Hippowdon": "GRASS",    # Pure Ground, grass 2×
+            "Sudowoodo": "WATER",    # Pure Rock, water 2×
+        },
+        setup_threats=frozenset({"Golem"}),  # Rock Polish sweeper
+    ),
+    "Flint": TrainerHints(
+        type_bias={
+            "Rapidash":  "GROUND",   # Fire/Normal → ground 2×
+            "Steelix":   "GROUND",   # Steel/Ground → fire or ground 2×; ground accessible via Earthquake
+            "Drifblim":  "ELECTRIC", # Ghost/Flying → electric 2×
+            "Lopunny":   "FIGHTING", # Normal → fighting 2×
+            "Infernape": "GROUND",   # Fire/Fighting → ground 2×
+        },
+        setup_threats=frozenset({"Drifblim"}),  # Minimize + Baton Pass
+        mirror_coat_users=frozenset({"Lopunny"}),
+    ),
+    "Lucian": TrainerHints(
+        type_bias={
+            # Mr. Mime is Psychic/Fairy in BDSP: Dark is 1× (Fairy resists), Ghost is 2×
+            "Mr. Mime":  "GHOST",
+            # Girafarig is Normal/Psychic: Ghost is immune (Normal), Dark is 2× (Psychic)
+            "Girafarig": "DARK",
+            # Medicham is Fighting/Psychic: Ghost 2× (vs Psychic), Flying 2× (vs Fighting)
+            "Medicham":  "GHOST",
+            # Alakazam Pure Psychic: Dark 2×
+            "Alakazam":  "DARK",
+            # Bronzong Steel/Psychic with Levitate: Fire 2× (Steel), immune to Ground
+            "Bronzong":  "FIRE",
+        },
+        # Alakazam: Nasty Plot → fast and lethal at +2 SpA
+        # Girafarig + Bronzong: Trick Room setters — must be KO'd before TR goes up
+        setup_threats=frozenset({"Alakazam", "Girafarig", "Bronzong"}),
+    ),
+    "Cynthia": TrainerHints(
+        type_bias={
+            # Spiritomb Ghost/Dark: Fairy is only real weakness (2× vs Dark, 1× vs Ghost)
+            "Spiritomb": "FAIRY",
+            # Gastrodon Water/Ground: 4× grass
+            "Gastrodon": "GRASS",
+            # Roserade Grass/Poison: Fire 2×
+            "Roserade":  "FIRE",
+            # Lucario Steel/Fighting: Fire 2×, Ground 2× — fire most accessible
+            "Lucario":   "FIRE",
+            # Garchomp Dragon/Ground: Ice 4×
+            "Garchomp":  "ICE",
+        },
+        # Lucario: Nasty Plot → +2 SpA, then sweeps with Aura Sphere/Dragon Pulse
+        # Garchomp: Swords Dance → +2 Atk, then OHKO everything
+        setup_threats=frozenset({"Lucario", "Garchomp"}),
+        # Milotic: Flame Orb activates Marvel Scale; Mirror Coat doubles back special damage
+        mirror_coat_users=frozenset({"Milotic"}),
+    ),
+}
+
+
+# ---------------------------------------------------------------------------
+# Player bot
+# ---------------------------------------------------------------------------
+
 class PlayerBot(SimpleHeuristicsPlayer):
     """
     Represents the player's side of the simulation.
@@ -22,10 +120,20 @@ class PlayerBot(SimpleHeuristicsPlayer):
     AGGRESSIVE: picks the highest-damage move every turn, never switches.
     SMART: accounts for type matchups, speed, and switches out when badly outmatched.
     CONSERVATIVE: switches proactively whenever a better matchup exists.
+
+    When npc_name is provided, SMART loads per-trainer hints (setup threats,
+    type preferences, mirror coat users) for more targeted play.
     """
 
-    def __init__(self, strategy: Strategy = Strategy.SMART, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        strategy: Strategy = Strategy.SMART,
+        npc_name: str = "",
+        **kwargs: Any,
+    ) -> None:
         self.strategy = strategy
+        self._npc_name = npc_name
+        self._hints: TrainerHints | None = _TRAINER_HINTS.get(npc_name)
         super().__init__(**kwargs)  # type: ignore[arg-type]
 
     # ------------------------------------------------------------------
@@ -61,13 +169,26 @@ class PlayerBot(SimpleHeuristicsPlayer):
             key=lambda p: SimpleHeuristicsPlayer._estimate_matchup(p, opponent),
         )
 
+    def _biased_move(
+        self, battle: Battle, active: Pokemon, opponent: Pokemon
+    ) -> Move | None:
+        """Return the best move of the trainer-hinted type, or None if unavailable."""
+        if not self._hints:
+            return None
+        preferred = self._hints.type_bias.get(opponent.species)
+        if not preferred:
+            return None
+        candidates = [
+            m for m in battle.available_moves
+            if m.base_power > 0 and m.type.name.upper() == preferred
+        ]
+        if not candidates:
+            return None
+        return max(candidates, key=lambda m: self._move_score(m, active, opponent))
+
     # ------------------------------------------------------------------
     # Strategy implementations
     # ------------------------------------------------------------------
-
-    def _aggressive(self, battle: Battle, active: Pokemon, opponent: Pokemon) -> SingleBattleOrder:
-        move = self._best_move(battle, active, opponent)
-        return self.create_order(move) if move else self.choose_random_singles_move(battle)
 
     # Status moves that are pure recovery — opponent healing is fine to switch on.
     _RECOVERY_MOVES = frozenset({
@@ -75,8 +196,13 @@ class PlayerBot(SimpleHeuristicsPlayer):
         "healbell", "aromatherapy", "slackoff", "milkdrink",
     })
 
+    def _aggressive(self, battle: Battle, active: Pokemon, opponent: Pokemon) -> SingleBattleOrder:
+        move = self._best_move(battle, active, opponent)
+        return self.create_order(move) if move else self.choose_random_singles_move(battle)
+
     def _smart(self, battle: Battle, active: Pokemon, opponent: Pokemon) -> SingleBattleOrder:
         matchup = self._estimate_matchup(active, opponent)
+        hints = self._hints
 
         last_opp_move: Move | None = getattr(opponent, "last_move", None)
 
@@ -97,9 +223,16 @@ class PlayerBot(SimpleHeuristicsPlayer):
             and last_opp_move.id not in self._RECOVERY_MOVES
         )
 
+        # Known setup threats: species that get exponentially more dangerous when
+        # given a free turn — never switch out, finish them now.
+        is_known_threat = (
+            hints is not None and opponent.species in hints.setup_threats
+        )
+
         if (
             not opponent_boosted
             and not opponent_just_set_up
+            and not is_known_threat
             and battle.available_switches
             and matchup < self.SWITCH_OUT_MATCHUP_THRESHOLD
         ):
@@ -107,11 +240,13 @@ class PlayerBot(SimpleHeuristicsPlayer):
             if switch and self._estimate_matchup(switch, opponent) > matchup:
                 return self.create_order(switch)
 
-        # Prefer physical moves against any Pokemon that has revealed Mirror Coat —
-        # Mirror Coat reflects special moves back at double damage.
-        # Check both last move used (reactive) and the full revealed moveset (proactive).
+        # Prefer physical moves against Mirror Coat users — Mirror Coat reflects
+        # special moves back at double damage. Check revealed moveset AND
+        # trainer-known users proactively.
+        trainer_mc = hints is not None and opponent.species in hints.mirror_coat_users
         opponent_has_mirror_coat = (
-            (last_opp_move is not None and last_opp_move.id == "mirrorcoat")
+            trainer_mc
+            or (last_opp_move is not None and last_opp_move.id == "mirrorcoat")
             or any(m.id == "mirrorcoat" for m in opponent.moves.values())
         )
         if opponent_has_mirror_coat:
@@ -123,6 +258,13 @@ class PlayerBot(SimpleHeuristicsPlayer):
                 return self.create_order(
                     max(physical, key=lambda m: self._move_score(m, active, opponent))
                 )
+
+        # Apply trainer-specific type bias before falling back to generic scoring.
+        # This ensures the bot uses Ice vs Garchomp, Fairy vs Spiritomb, etc.
+        # even when another move might have a marginally higher raw score.
+        biased = self._biased_move(battle, active, opponent)
+        if biased:
+            return self.create_order(biased)
 
         move = self._best_move(battle, active, opponent)
         return self.create_order(move) if move else self.choose_random_singles_move(battle)
