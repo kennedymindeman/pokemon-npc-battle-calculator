@@ -336,11 +336,46 @@ def _xp_at_level(level: int, growth_rate: str) -> int:
     return n ** 3  # fallback: Medium Fast
 
 
-def _xp_needed(species: str, from_level: int, to_level: int, gen: int = 4) -> int:
-    if to_level <= from_level:
-        return 0
-    gr = _growth_rate(species, gen)
-    return max(0, _xp_at_level(to_level, gr) - _xp_at_level(from_level, gr))
+def _level_at_xp(total_xp: int, growth_rate: str) -> int:
+    """Return the level a Pokemon reaches after accumulating `total_xp` XP."""
+    lo, hi = 1, 100
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if _xp_at_level(mid, growth_rate) <= total_xp:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+def apply_xp_grant(team: list[dict[str, Any]], xp_grant: int) -> list[dict[str, Any]]:
+    """Return team with each Pokemon leveled up by gaining `xp_grant` XP."""
+    result = []
+    for p in team:
+        species = cast(str, p["species"])
+        cur_level = cast(int, p["level"])
+        gr = _growth_rate(species)
+        new_level = min(100, _level_at_xp(_xp_at_level(cur_level, gr) + xp_grant, gr))
+        result.append({**p, "level": new_level})
+    return result
+
+
+async def simulate_team_at_xp(
+    team: list[dict[str, Any]],
+    xp_grant: int,
+    npc_name: str,
+    game: str = "brilliant_diamond",
+    n_simulations: int = 200,
+    player_strategy: Strategy = Strategy.SMART,
+) -> SimulationResult:
+    """Simulate team after applying xp_grant XP to each Pokemon."""
+    return await simulate_matchup(
+        player_team=team_to_showdown(apply_xp_grant(team, xp_grant)),
+        npc_name=npc_name,
+        game=game,
+        n_simulations=n_simulations,
+        player_strategy=player_strategy,
+    )
 
 
 async def find_team_xp(
@@ -348,47 +383,38 @@ async def find_team_xp(
     npc_name: str,
     game: str = "brilliant_diamond",
     win_threshold: float = 0.60,
-    max_delta: int = 30,
+    max_xp_per_mon: int = 1_250_000,
     n_simulations: int = 200,
     player_strategy: Strategy = Strategy.SMART,
 ) -> TeamXPResult:
     """
-    Binary search for the minimum uniform level increment (delta) across the
-    team that achieves win_threshold against npc_name.
+    Binary search for the minimum equal XP grant per Pokemon that achieves
+    win_threshold against npc_name.
 
-    Returns the XP each Pokemon needs to gain those levels and the total.
-    A uniform delta is the simplest grind target; the caller can decide
-    which Pokemon to prioritize based on the per-Pokemon XP breakdown.
+    Each Pokemon receives the same XP amount; their resulting levels differ
+    based on their individual growth rates.
     """
 
-    async def _probe(delta: int) -> float:
-        boosted: list[dict[str, Any]] = [
-            {**p, "level": cast(int, p["level"]) + delta} for p in team
-        ]
-        result = await simulate_matchup(
-            player_team=team_to_showdown(boosted),
-            npc_name=npc_name,
-            game=game,
-            n_simulations=n_simulations,
-            player_strategy=player_strategy,
-        )
-        return result.win_rate
+    async def _probe(xp_grant: int) -> float:
+        return (await simulate_team_at_xp(
+            team, xp_grant, npc_name, game, n_simulations, player_strategy
+        )).win_rate
 
     if await _probe(0) >= win_threshold:
-        delta = 0
-    elif await _probe(max_delta) < win_threshold:
-        delta = max_delta  # threshold unreachable within max_delta
+        xp_grant = 0
+    elif await _probe(max_xp_per_mon) < win_threshold:
+        xp_grant = max_xp_per_mon
     else:
-        lo, hi = 0, max_delta
-        while lo < hi:
+        lo, hi = 0, max_xp_per_mon
+        while hi - lo > 1000:
             mid = (lo + hi) // 2
             if await _probe(mid) >= win_threshold:
                 hi = mid
             else:
                 lo = mid + 1
-        delta = lo
+        xp_grant = hi
 
-    boosted = [{**p, "level": cast(int, p["level"]) + delta} for p in team]
+    boosted = apply_xp_grant(team, xp_grant)
     final = await simulate_matchup(
         player_team=team_to_showdown(boosted),
         npc_name=npc_name,
@@ -397,20 +423,43 @@ async def find_team_xp(
         player_strategy=player_strategy,
     )
 
-    xp_per = {
-        cast(str, p["species"]): _xp_needed(
-            cast(str, p["species"]), cast(int, p["level"]), cast(int, p["level"]) + delta
+    # Probe noise can cause the confirmation sim to land below threshold even
+    # when the search said we were there. Retry upward until we actually hit it
+    # or exhaust the search space.
+    if final.win_rate < win_threshold and xp_grant < max_xp_per_mon:
+        lo, hi = xp_grant, max_xp_per_mon
+        while hi - lo > 1000:
+            mid = (lo + hi) // 2
+            if await _probe(mid) >= win_threshold:
+                hi = mid
+            else:
+                lo = mid + 1
+        xp_grant = hi
+        boosted = apply_xp_grant(team, xp_grant)
+        final = await simulate_matchup(
+            player_team=team_to_showdown(boosted),
+            npc_name=npc_name,
+            game=game,
+            n_simulations=n_simulations,
+            player_strategy=player_strategy,
         )
-        for p in team
+
+    xp_per = {cast(str, p["species"]): xp_grant for p in team}
+    target_levels = {
+        cast(str, b["species"]): cast(int, b["level"]) for b in boosted
     }
+    level_delta = max(
+        cast(int, b["level"]) - cast(int, p["level"])
+        for b, p in zip(boosted, team)
+    )
 
     return TeamXPResult(
         npc_name=npc_name,
         target_win_rate=win_threshold,
         achieved_win_rate=final.win_rate,
         confidence_interval_95=final.confidence_interval_95,
-        level_delta=delta,
-        target_levels={cast(str, p["species"]): cast(int, p["level"]) + delta for p in team},
+        level_delta=level_delta,
+        target_levels=target_levels,
         xp_per_pokemon=xp_per,
-        total_xp=sum(xp_per.values()),
+        total_xp=xp_grant,
     )
