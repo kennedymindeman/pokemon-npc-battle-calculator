@@ -38,7 +38,10 @@ class PlayerBot(SimpleHeuristicsPlayer):
             return 0.0
         stab = 1.5 if move.type in active.types else 1.0
         effectiveness = opponent.damage_multiplier(move)
-        return move.base_power * stab * effectiveness * move.accuracy
+        # Priority moves (Ice Shard, Mach Punch, etc.) are worth more than
+        # their raw base power — going first often decides the outcome.
+        priority_bonus = 1.2 if move.priority > 0 else 1.0
+        return move.base_power * stab * effectiveness * move.accuracy * priority_bonus
 
     @staticmethod
     def _best_move(battle: Battle, active: Pokemon, opponent: Pokemon) -> Move | None:
@@ -69,10 +72,30 @@ class PlayerBot(SimpleHeuristicsPlayer):
     def _smart(self, battle: Battle, active: Pokemon, opponent: Pokemon) -> SingleBattleOrder:
         matchup = self._estimate_matchup(active, opponent)
 
-        if battle.available_switches and matchup < self.SWITCH_OUT_MATCHUP_THRESHOLD:
+        # Don't switch when opponent has significant offensive boosts — switching
+        # gives a boosted sweeper a free turn and exposes a fresh Pokemon to it.
+        opponent_ramping = (
+            opponent.boosts.get("atk", 0) >= 2
+            or opponent.boosts.get("spa", 0) >= 2
+        )
+
+        if not opponent_ramping and battle.available_switches and matchup < self.SWITCH_OUT_MATCHUP_THRESHOLD:
             switch = self._best_switch(battle, opponent)
             if switch and self._estimate_matchup(switch, opponent) > matchup:
                 return self.create_order(switch)
+
+        # After Mirror Coat, prefer physical moves — Mirror Coat reflects special
+        # moves back at double damage, so using physical avoids feeding it.
+        last_opp_move: Move | None = getattr(opponent, "last_move", None)
+        if last_opp_move is not None and last_opp_move.id == "mirrorcoat":
+            physical = [
+                m for m in battle.available_moves
+                if m.base_power > 0 and m.category.name == "PHYSICAL"
+            ]
+            if physical:
+                return self.create_order(
+                    max(physical, key=lambda m: self._move_score(m, active, opponent))
+                )
 
         move = self._best_move(battle, active, opponent)
         return self.create_order(move) if move else self.choose_random_singles_move(battle)
