@@ -119,6 +119,306 @@
                     "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15}
                 }
             ]
+        },
+        {
+            "name": "Aaron",
+            "location": "Pokemon League - Elite Four",
+            "type": "elite_four",
+            "ai_behavior": {"trainer_class": "elite_four", "modifications": [1, 3]},
+            "team": [
+                {
+                    "species": "Dustox",
+                    "level": 53,
+                    "moves": ["Toxic", "Bug Buzz", "Moonlight", "Light Screen"],
+                    "ability": "Shield Dust",
+                    "item": "Black Sludge",
+                    "nature": "Bold",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Beautifly",
+                    "level": 53,
+                    "moves": ["Bug Buzz", "Shadow Ball", "Psychic", "Quiver Dance"],
+                    "ability": "Swarm",
+                    "item": "Wise Glasses",
+                    "nature": "Modest",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Vespiquen",
+                    "level": 54,
+                    "moves": ["Acrobatics", "Attack Order", "Aerial Ace", "Defend Order"],
+                    "ability": "Unnerve",
+                    "item": "Sitrus Berry",
+                    "nature": "Adamant",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Heracross",
+                    "level": 54,
+                    "moves": ["Earthquake", "Rock Slide", "Facade", "Brick Break"],
+                    "ability": "Guts",
+                    "item": "Flame Orb",
+                    "nature": "Jolly",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Drapion",
+                    "level": 57,
+                    "moves": ["Cross Poison", "Night Slash", "Earthquake", "X-Scissor"],
+                    "ability": "Sniper",
+                    "item": "Scope Lens",
+                    "nature": "Jolly",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                }
+            ]
+        },
+        {
+            "name": "Bertha",
+            "location": "Pokemon League - Elite Four",
+            "type": "elite_four",
+            "ai_behavior": {"trainer_class": "elite_four", "modifications": [1, 3]},
+            "team": [
+                {
+                    "species": "Quagsire",
+                    "level": 55,
+                    "moves": ["Recover", "Toxic", "Earthquake", "Surf"],
+                    "ability": "Water Absorb",
+                    "item": "Leftovers",
+                    "nature": "Impish",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Sudowoodo",
+                    "level": 56,
+                    "moves": ["Double-Edge", "Head Smash", "Sucker Punch", "Low Kick"],
+                    "ability": "Rock Head",
+                    "item": "Sitrus Berry",
+                    "nature": "Adamant",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Golem",
+                    "level": 56,
+                    "moves": ["Rock Polish", "Heavy Slam", "Earthquake", "Stone Edge"],
+                    "ability": "Sturdy",
+                    "item": "Soft Sand",
+                    "nature": "Jolly",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Whiscash",
+                    "level": 55,
+                    "moves": ["Bulldoze", "Ice Beam", "Belch", "Hydro Pump"],
+                    "ability": "Hydration",
+                    "item": "Rindo Berry",
+                    "nature": "Modest",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Hippowdon",
+                    "level": 59,
+                    "moves": ["Ice Fang", "Earthquake", "Crunch", "Rest"],
+                    "ability": "Sand Stream",
+                    "item": "Chesto Berry",
+                    "nature": "Adamant",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                }
+            ]
+        },
+        {
+            "name": "Flint",
+            "location": "Pokemon League - Elite Four",
+            "type": "elite_four",
+            "ai_behavior": {"trainer_class": "elite_four", "modifications": [1, 3]},
+            "team": [
+                {
+                    "species": "Rapidash",
+                    "level": 58,
+                    "moves": ["Flame Charge", "Iron Tail", "Poison Jab", "Hypnosis"],
+                    "ability": "Flame Body",
+                    "item": "Wide Lens",
+                    "nature": "Jolly",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Steelix",
+                    "level": 57,
+                    "moves": ["Thunder Fang", "Fire Fang", "Iron Tail", "Crunch"],
+                    "ability": "Sheer Force",
+                    "item": "Life Orb",
+                    "nature": "Adamant",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Drifblim",
+                    "level": 58,
+                    "moves": ["Strength Sap", "Minimize", "Baton Pass", "Will-O-Wisp"],
+                    "ability": "Unburden",
+                    "item": "Sitrus Berry",
+                    "nature": "Timid",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Lopunny",
+                    "level": 57,
+                    "moves": ["Mirror Coat", "High Jump Kick", "Quick Attack", "Fire Punch"],
+                    "ability": "Cute Charm",
+                    "item": "Leftovers",
+                    "nature": "Jolly",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Infernape",
+                    "level": 61,
+                    "moves": ["Fire Punch", "Thunder Punch", "Close Combat", "Mach Punch"],
+                    "ability": "Iron Fist",
+                    "item": "Focus Sash",
+                    "nature": "Jolly",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                }
+            ]
+        },
+        {
+            "name": "Lucian",
+            "location": "Pokemon League - Elite Four",
+            "type": "elite_four",
+            "ai_behavior": {"trainer_class": "elite_four", "modifications": [1, 3]},
+            "team": [
+                {
+                    "species": "Mr. Mime",
+                    "level": 59,
+                    "moves": ["Light Screen", "Reflect", "Psychic", "Dazzling Gleam"],
+                    "ability": "Filter",
+                    "item": "Light Clay",
+                    "nature": "Bold",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Girafarig",
+                    "level": 59,
+                    "moves": ["Light Screen", "Psychic", "Thunderbolt", "Trick Room"],
+                    "ability": "Sap Sipper",
+                    "item": "Mental Herb",
+                    "nature": "Calm",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Medicham",
+                    "level": 60,
+                    "moves": ["Zen Headbutt", "High Jump Kick", "Thunder Punch", "Ice Punch"],
+                    "ability": "Pure Power",
+                    "item": "Muscle Band",
+                    "nature": "Brave",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Alakazam",
+                    "level": 60,
+                    "moves": ["Nasty Plot", "Psychic", "Future Sight", "Shock Wave"],
+                    "ability": "Magic Guard",
+                    "item": "Life Orb",
+                    "nature": "Timid",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Bronzong",
+                    "level": 63,
+                    "moves": ["Gyro Ball", "Earthquake", "Payback", "Trick Room"],
+                    "ability": "Levitate",
+                    "item": "Sitrus Berry",
+                    "nature": "Brave",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                }
+            ]
+        },
+        {
+            "name": "Cynthia",
+            "location": "Pokemon League - Champion",
+            "type": "champion",
+            "ai_behavior": {"trainer_class": "champion", "modifications": [1, 2, 3]},
+            "team": [
+                {
+                    "species": "Spiritomb",
+                    "level": 61,
+                    "moves": ["Shadow Ball", "Dark Pulse", "Psychic", "Sucker Punch"],
+                    "ability": "Pressure",
+                    "item": "Sitrus Berry",
+                    "nature": "Quiet",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Roserade",
+                    "level": 60,
+                    "moves": ["Dazzling Gleam", "Shadow Ball", "Sludge Bomb", "Energy Ball"],
+                    "ability": "Poison Point",
+                    "item": "Expert Belt",
+                    "nature": "Timid",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Gastrodon",
+                    "level": 60,
+                    "moves": ["Scald", "Earthquake", "Sludge Bomb", "Rock Tomb"],
+                    "ability": "Storm Drain",
+                    "item": "Leftovers",
+                    "nature": "Relaxed",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Lucario",
+                    "level": 63,
+                    "moves": ["Aura Sphere", "Dragon Pulse", "Flash Cannon", "Nasty Plot"],
+                    "ability": "Inner Focus",
+                    "item": "Wise Glasses",
+                    "nature": "Timid",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Milotic",
+                    "level": 63,
+                    "moves": ["Recover", "Mirror Coat", "Ice Beam", "Scald"],
+                    "ability": "Marvel Scale",
+                    "item": "Flame Orb",
+                    "nature": "Bold",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                },
+                {
+                    "species": "Garchomp",
+                    "level": 66,
+                    "moves": ["Dragon Claw", "Earthquake", "Swords Dance", "Poison Jab"],
+                    "ability": "Rough Skin",
+                    "item": "Yache Berry",
+                    "nature": "Jolly",
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
+                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                }
+            ]
         }
     ]
 }
