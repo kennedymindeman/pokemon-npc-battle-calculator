@@ -1,7 +1,7 @@
 {
     "game": "brilliant_diamond",
     "generation": 4,
-    "notes": "IVs are approximate (15 across all stats). Update from Hematite/Kaphotics datamine spreadsheet when available.",
+    "notes": "Champion/E4 are fully EV-trained with competitive spreads (datamine via Hematite/Kaphotics). Specific EV spreads are not yet filled in — all EVs shown as 0 are placeholders. Champion Pokemon have 5 perfect IVs and one 0 IV; specific zero-IV stat TBD per Pokemon.",
     "trainers": [
         {
             "name": "Roark",
@@ -371,7 +371,7 @@
                 {
                     "species": "Roserade",
                     "level": 60,
-                    "moves": ["Dazzling Gleam", "Shadow Ball", "Sludge Bomb", "Energy Ball"],
+                    "moves": ["Dazzling Gleam", "Shadow Ball", "Sludge Wave", "Energy Ball"],
                     "ability": "Poison Point",
                     "item": "Expert Belt",
                     "nature": "Timid",
@@ -415,8 +415,8 @@
                     "ability": "Rough Skin",
                     "item": "Yache Berry",
                     "nature": "Jolly",
-                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 15, "spd": 15, "spe": 15},
-                    "evs": {"hp": 0, "atk": 0, "def": 0, "spa": 0, "spd": 0, "spe": 0}
+                    "ivs": {"hp": 15, "atk": 15, "def": 15, "spa": 0, "spd": 15, "spe": 15},
+                    "evs": {"hp": 4, "atk": 252, "def": 0, "spa": 0, "spd": 0, "spe": 252}
                 }
             ]
         }
