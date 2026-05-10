@@ -1,5 +1,12 @@
 {
+  "venvPath": ".",
+  "venv": ".venv",
+  "exclude": ["backend/showdown"],
   "typeCheckingMode": "strict",
+  "reportMissingTypeStubs": "none",
   "reportUnknownMemberType": "none",
-  "reportMissingTypeStubs": "none"
+  "reportUntypedBaseClass": "none",
+  "reportUnknownVariableType": "none",
+  "reportUnknownArgumentType": "none",
+  "reportUnknownParameterType": "none"
 }

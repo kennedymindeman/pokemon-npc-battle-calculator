@@ -22,7 +22,7 @@ _N_SIMS = 300
 
 
 async def main() -> None:
-    team_data: list[dict] = json.loads(_TEAM_FILE.read_text())
+    team_data: list[dict[str, object]] = json.loads(_TEAM_FILE.read_text())
     player_team = team_to_showdown(team_data)
 
     print("Player team:")

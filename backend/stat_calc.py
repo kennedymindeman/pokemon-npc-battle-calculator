@@ -41,15 +41,6 @@ NATURE_MODIFIERS: dict[str, dict[str, float]] = {
     "Careful":  {"spd": 1.1, "spa": 0.9},
 }
 
-BASE_STATS: dict[str, dict[str, int]] = {
-    "Garchomp":  {"hp": 108, "atk": 130, "def": 95,  "spa": 80,  "spd": 85,  "spe": 102},
-    "Infernape": {"hp": 76,  "atk": 104, "def": 71,  "spa": 104, "spd": 71,  "spe": 108},
-    "Gyarados":  {"hp": 95,  "atk": 125, "def": 79,  "spa": 60,  "spd": 100, "spe": 81},
-    "Gardevoir": {"hp": 68,  "atk": 65,  "def": 65,  "spa": 125, "spd": 115, "spe": 80},
-    "Haunter":   {"hp": 45,  "atk": 50,  "def": 45,  "spa": 115, "spd": 55,  "spe": 95},
-    "Roserade":  {"hp": 60,  "atk": 70,  "def": 65,  "spa": 125, "spd": 105, "spe": 90},
-}
-
 
 def _calc_stat(base: int, x: int, level: int, nature_mod: float, is_hp: bool) -> int:
     inner = (2 * base + x) * level // 100
@@ -77,7 +68,7 @@ def _split_x(x: int) -> tuple[int, int]:
 
 
 def reverse_engineer(
-    species: str,
+    base_stats: dict[str, int],
     level: int,
     nature: str,
     observed: dict[str, int],
@@ -86,9 +77,8 @@ def reverse_engineer(
     Given observed in-game stats, return (ivs, evs) dicts that reproduce
     those stats exactly in Showdown's stat formula.
 
-    `observed` keys: hp, atk, def, spa, spd, spe
+    `base_stats` / `observed` keys: hp, atk, def, spa, spd, spe
     """
-    base = BASE_STATS[species]
     mods = NATURE_MODIFIERS.get(nature, {})
 
     ivs: dict[str, int] = {}
@@ -96,7 +86,7 @@ def reverse_engineer(
 
     for stat, actual in observed.items():
         nat_mod = mods.get(stat, 1.0)
-        x = _solve_x(actual, base[stat], level, nat_mod, is_hp=(stat == "hp"))
+        x = _solve_x(actual, base_stats[stat], level, nat_mod, is_hp=(stat == "hp"))
         iv, ev = _split_x(x)
         ivs[stat] = iv
         evs[stat] = ev
