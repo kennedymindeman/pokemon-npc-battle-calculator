@@ -5,25 +5,29 @@ Usage:
     # Start Showdown first:
     #   node backend/showdown/pokemon-showdown start --no-security
     python -m backend.run_e4
+    python -m backend.run_e4 backend/teams/bdsp_team_mamoswine.json
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 from backend.sim_runner import simulate_matchup
 from backend.team_builder import team_to_showdown
 
-_TEAM_FILE = Path(__file__).parent / "teams" / "bdsp_team.json"
+_DEFAULT_TEAM = Path(__file__).parent / "teams" / "bdsp_team.json"
 _E4_ORDER = ["Aaron", "Bertha", "Flint", "Lucian", "Cynthia"]
 _N_SIMS = 300
 
 
 async def main() -> None:
-    team_data: list[dict[str, object]] = json.loads(_TEAM_FILE.read_text())
+    team_file = Path(sys.argv[1]) if len(sys.argv) > 1 else _DEFAULT_TEAM
+    team_data: list[dict[str, object]] = json.loads(team_file.read_text())
     player_team = team_to_showdown(team_data)
+    print(f"Team: {team_file.stem}")
 
     print("Player team:")
     for mon in team_data:
