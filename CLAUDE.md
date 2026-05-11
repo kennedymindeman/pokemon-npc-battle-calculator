@@ -44,6 +44,8 @@ Files in `backend/teams/*.json` — array of Pokemon objects:
 
 `backend/npc_data/gen4/brilliant_diamond.json` — all trainers from Roark through Cynthia.
 
+`backend/data/BDSP Trainer Data.xlsx` — source spreadsheet with raw BDSP trainer data (datamine). Use this as the authoritative reference when verifying or updating trainer movesets, EVs, items, or abilities in the JSON.
+
 Key fields per Pokemon: `species`, `level`, `moves`, `ability`, `item`, `nature`, `ivs`, `evs`.
 
 **Known accuracy issues:**
