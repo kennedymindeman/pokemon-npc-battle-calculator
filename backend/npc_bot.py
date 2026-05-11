@@ -6,7 +6,7 @@ from poke_env.battle.battle import Battle
 from poke_env.battle.move import Move
 from poke_env.battle.move_category import MoveCategory
 from poke_env.battle.pokemon import Pokemon
-from poke_env.player.battle_order import BattleOrder
+from poke_env.player.battle_order import BattleOrder, SingleBattleOrder
 from poke_env.player.player import Player
 
 
@@ -36,14 +36,33 @@ class NpcBot(Player):
         "default": {3},
     }
 
-    def __init__(self, ai_modifications: set[int] | None = None, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        ai_modifications: set[int] | None = None,
+        full_restores: int = 0,
+        **kwargs: Any,
+    ) -> None:
         self._ai_mods = ai_modifications if ai_modifications is not None else {1, 3}
+        self._full_restore_template = full_restores
+        self._full_restores_remaining: dict[str, int] = {}
         super().__init__(**kwargs)  # type: ignore[arg-type]
+
+    # E4 and Champion use 2 Full Restores per battle in BDSP.
+    _FULL_RESTORES: dict[str, int] = {
+        "elite_four": 2,
+        "champion": 2,
+    }
 
     @classmethod
     def for_trainer_class(cls, trainer_class: str, **kwargs: Any) -> "NpcBot":
         mods = cls.AI_LEVELS.get(trainer_class, cls.AI_LEVELS["default"])
-        return cls(ai_modifications=mods, **kwargs)  # type: ignore[arg-type]
+        restores = cls._FULL_RESTORES.get(trainer_class, 0)
+        return cls(ai_modifications=mods, full_restores=restores, **kwargs)  # type: ignore[arg-type]
+
+    def _remaining_full_restores(self, battle: Battle) -> int:
+        return self._full_restores_remaining.setdefault(
+            battle.battle_tag, self._full_restore_template
+        )
 
     def _score_move(self, move: Move, opponent: Pokemon | None) -> int:
         score = 10
@@ -68,6 +87,16 @@ class NpcBot(Player):
 
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
         assert isinstance(battle, Battle)
+
+        active = battle.active_pokemon
+        if (
+            active is not None
+            and not active.fainted
+            and self._remaining_full_restores(battle) > 0
+            and (active.current_hp_fraction < 0.5 or active.status is not None)
+        ):
+            self._full_restores_remaining[battle.battle_tag] -= 1
+            return SingleBattleOrder(order="/choose item fullrestore")
 
         if not battle.available_moves:
             return self.choose_random_move(battle)

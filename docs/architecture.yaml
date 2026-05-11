@@ -15,10 +15,48 @@ core_simulation_logic:
   - backend/team_builder.py         # JSON → Showdown export format
 
 player_ai_strategy:
-  - backend/player_bot.py           # AGGRESSIVE / SMART / CONSERVATIVE
+  - backend/player_bot.py           # AGGRESSIVE / SMART / CONSERVATIVE + TrainerBag items
 
 npc_ai_strategy:
-  - backend/npc_bot.py              # BDSP modification system (mods 1, 2, 3)
+  - backend/npc_bot.py              # BDSP modification system (mods 1, 3); Full Restore logic for E4/Champion
+
+in_battle_item_system:
+  summary: >
+    Trainer bag items (Potions, Full Restores, etc.) are now simulated.
+    Items resolve before moves each turn (highest priority, matches Gen 4 mechanics).
+    The player forfeits their attack when an item is used.
+
+  player_side:
+    - backend/player_bot.py         # TrainerBag dataclass; _item_to_use / _use_item helpers
+    - backend/sim_runner.py         # player_bag param on simulate_matchup / find_team_xp / find_win_level
+    usage: |
+      from backend.player_bot import TrainerBag
+      result = await simulate_matchup(
+          player_team=...,
+          npc_name="Cynthia",
+          player_bag=TrainerBag(full_restores=2, hyper_potions=5),
+      )
+    thresholds: "Use item when active HP < 50%; prefer status cure (Full Restore) first"
+
+  npc_side:
+    - backend/npc_bot.py            # NpcBot.for_trainer_class() sets Full Restore count
+    - backend/sim_runner.py         # _make_bots() calls for_trainer_class() automatically
+    counts:
+      elite_four: 2                 # Full Restores per battle (BDSP datamine)
+      champion: 2
+      gym_leader: 0
+    trigger: "HP < 50% OR has status condition"
+
+  showdown_protocol:
+    - backend/showdown/dist/sim/side.js   # runtime — chooseItem() + 'item' case in choose()
+    - backend/showdown/sim/side.ts        # source mirror of the above
+    command: "/choose item <itemid>"      # sent from Python bot to Showdown
+    supported_items:
+      potion: +20 HP
+      superpotion: +50 HP
+      hyperpotion: +200 HP
+      maxpotion: full HP
+      fullrestore: full HP + cure status
 
 data_format_reference:
   - CLAUDE.md                       # player team JSON fields, NPC data notes

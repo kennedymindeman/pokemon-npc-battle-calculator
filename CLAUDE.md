@@ -54,8 +54,18 @@ Key fields per Pokemon: `species`, `level`, `moves`, `ability`, `item`, `nature`
 - Cynthia's Roserade uses Sludge Wave (not Sludge Bomb)
 - NPC AI mod 2 (second-turn preference) not yet implemented — makes Cynthia slightly easier than reality
 
+## In-battle items
+
+Player items and NPC Full Restores are both simulated. Items resolve before moves (Gen 4 priority).
+
+**Player:** pass `player_bag=TrainerBag(full_restores=2, hyper_potions=5)` to `simulate_matchup()`. Bot uses items when HP < 50%.
+
+**NPC:** E4 members and Cynthia automatically get 2 Full Restores per battle (BDSP datamine). Gym leaders get none.
+
+Supported items: `potion` (+20), `superpotion` (+50), `hyperpotion` (+200), `maxpotion` (full), `fullrestore` (full + cure status). Implemented via a custom `chooseItem()` method patched into the local Showdown server (`dist/sim/side.js`).
+
 ## Known simulator limitations
 
-- No in-battle item use (Potions, X-items, Revives) — real players use these heavily; lowers effective level requirement
+- No X-items or Revives
 - `find_team_xp` applies a uniform level delta — inflates output when one Pokemon is underleveled; look at per-Pokemon target levels, not just the delta
 - `gen8customgame` format used (needed for newer TMs in BDSP); mechanics are equivalent to Gen 4 for Sinnoh Pokemon

@@ -10,6 +10,15 @@ from poke_env.player.baselines import SimpleHeuristicsPlayer
 from poke_env.player.battle_order import SingleBattleOrder
 
 
+@dataclass
+class TrainerBag:
+    """Items the player can use during battle. Each count resets per battle."""
+    full_restores: int = 0
+    hyper_potions: int = 0
+    super_potions: int = 0
+    potions: int = 0
+
+
 class Strategy(enum.Enum):
     AGGRESSIVE = "AGGRESSIVE"   # Always attack with highest-damage move, no switching
     SMART = "SMART"             # Type-aware + switches on bad matchups (default)
@@ -129,12 +138,58 @@ class PlayerBot(SimpleHeuristicsPlayer):
         self,
         strategy: Strategy = Strategy.SMART,
         npc_name: str = "",
+        bag: TrainerBag | None = None,
         **kwargs: Any,
     ) -> None:
         self.strategy = strategy
         self._npc_name = npc_name
         self._hints: TrainerHints | None = _TRAINER_HINTS.get(npc_name)
+        self._bag_template: TrainerBag = bag or TrainerBag()
+        self._bags: dict[str, TrainerBag] = {}
         super().__init__(**kwargs)  # type: ignore[arg-type]
+
+    def _get_bag(self, battle: Battle) -> TrainerBag:
+        tag = battle.battle_tag
+        if tag not in self._bags:
+            t = self._bag_template
+            self._bags[tag] = TrainerBag(
+                full_restores=t.full_restores,
+                hyper_potions=t.hyper_potions,
+                super_potions=t.super_potions,
+                potions=t.potions,
+            )
+        return self._bags[tag]
+
+    def _item_to_use(self, active: Pokemon, bag: TrainerBag) -> str | None:
+        """Return the Showdown item ID to send, or None to skip item use."""
+        if active.current_hp_fraction >= 0.5:
+            return None
+        missing = active.max_hp - active.current_hp
+        has_status = active.status is not None
+        # Full Restore heals everything and cures status — prioritise when status present
+        # or when the Pokemon is very low and we have it.
+        if bag.full_restores > 0 and (has_status or missing > 100):
+            return "fullrestore"
+        if bag.hyper_potions > 0 and missing > 100:
+            return "hyperpotion"
+        if bag.super_potions > 0 and missing > 30:
+            return "superpotion"
+        if bag.potions > 0 and missing > 10:
+            return "potion"
+        if bag.full_restores > 0:
+            return "fullrestore"
+        return None
+
+    def _use_item(self, item_id: str, bag: TrainerBag) -> SingleBattleOrder:
+        if item_id == "fullrestore":
+            bag.full_restores -= 1
+        elif item_id == "hyperpotion":
+            bag.hyper_potions -= 1
+        elif item_id == "superpotion":
+            bag.super_potions -= 1
+        elif item_id == "potion":
+            bag.potions -= 1
+        return SingleBattleOrder(order=f"/choose item {item_id}")
 
     # ------------------------------------------------------------------
     # Shared helpers
@@ -291,6 +346,11 @@ class PlayerBot(SimpleHeuristicsPlayer):
 
         if active is None or opponent is None:
             return self.choose_random_singles_move(battle)
+
+        bag = self._get_bag(battle)
+        item = self._item_to_use(active, bag)
+        if item is not None:
+            return self._use_item(item, bag)
 
         if self.strategy == Strategy.AGGRESSIVE:
             return self._aggressive(battle, active, opponent)

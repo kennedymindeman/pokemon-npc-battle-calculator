@@ -16,8 +16,8 @@ from poke_env import AccountConfiguration, LocalhostServerConfiguration
 from poke_env.data import GenData
 
 from backend.npc_bot import NpcBot
-from backend.player_bot import PlayerBot, Strategy
-from backend.team_builder import team_to_showdown, trainer_showdown_team
+from backend.player_bot import PlayerBot, Strategy, TrainerBag
+from backend.team_builder import load_trainer, team_to_showdown, trainer_showdown_team
 
 # BDSP trainers use several moves introduced in Gen 5+ (Bulldoze, Work Up,
 # Dazzling Gleam, etc.) that gen4customgame doesn't know. gen8customgame has
@@ -134,18 +134,24 @@ def _make_bots(
     npc_team: str,
     player_strategy: Strategy,
     npc_name: str = "",
+    game: str = "brilliant_diamond",
+    player_bag: TrainerBag | None = None,
 ) -> tuple[PlayerBot, NpcBot]:
     tag = uuid.uuid4().hex[:8]
     player = PlayerBot(
         strategy=player_strategy,
         npc_name=npc_name,
+        bag=player_bag,
         account_configuration=AccountConfiguration(f"player-{tag}", None),
         server_configuration=LocalhostServerConfiguration,
         battle_format=_BATTLE_FORMAT,
         team=player_team,
         max_concurrent_battles=50,
     )
-    npc = NpcBot(
+    trainer = load_trainer(game, npc_name) if npc_name else {}
+    trainer_class = trainer.get("type", "default")
+    npc = NpcBot.for_trainer_class(
+        trainer_class,
         account_configuration=AccountConfiguration(f"npc-{tag}", None),
         server_configuration=LocalhostServerConfiguration,
         battle_format=_BATTLE_FORMAT,
@@ -161,13 +167,18 @@ async def simulate_matchup(
     game: str = "brilliant_diamond",
     n_simulations: int = 1000,
     player_strategy: Strategy = Strategy.SMART,
+    player_bag: TrainerBag | None = None,
 ) -> SimulationResult:
     """
     Run up to `n_simulations` battles between `player_team` and `npc_name`,
     stopping early once the 95% CI width drops below 0.05.
+    NPC Full Restores are loaded automatically from the trainer's class in the NPC data.
     """
     npc_team = trainer_showdown_team(game, npc_name)
-    player, npc = _make_bots(player_team, npc_team, player_strategy, npc_name=npc_name)
+    player, npc = _make_bots(
+        player_team, npc_team, player_strategy,
+        npc_name=npc_name, game=game, player_bag=player_bag,
+    )
 
     completed = 0
     while completed < n_simulations:
@@ -223,6 +234,7 @@ async def find_win_level(
     max_level: int = 100,
     n_simulations: int = 200,
     player_strategy: Strategy = Strategy.SMART,
+    player_bag: TrainerBag | None = None,
 ) -> LevelResult:
     """
     Binary search for the minimum level at which `species` exceeds
@@ -247,6 +259,7 @@ async def find_win_level(
             game=game,
             n_simulations=n_simulations,
             player_strategy=player_strategy,
+            player_bag=player_bag,
         )
         return result.win_rate
 
@@ -274,6 +287,7 @@ async def find_win_level(
         game=game,
         n_simulations=n_simulations,
         player_strategy=player_strategy,
+        player_bag=player_bag,
     )
 
     return LevelResult(
@@ -353,6 +367,7 @@ async def find_team_xp(
     max_delta: int = 30,
     n_simulations: int = 200,
     player_strategy: Strategy = Strategy.SMART,
+    player_bag: TrainerBag | None = None,
 ) -> TeamXPResult:
     """
     Binary search for the minimum uniform level increment (delta) across the
@@ -373,6 +388,7 @@ async def find_team_xp(
             game=game,
             n_simulations=n_simulations,
             player_strategy=player_strategy,
+            player_bag=player_bag,
         )
         return result.win_rate
 
@@ -397,6 +413,7 @@ async def find_team_xp(
         game=game,
         n_simulations=n_simulations,
         player_strategy=player_strategy,
+        player_bag=player_bag,
     )
 
     xp_per = {
